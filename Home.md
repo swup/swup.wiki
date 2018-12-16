@@ -1,1 +1,1 @@
-Welcome to the swup wiki!
+[Common Issues](https://github.com/gmrchk/swup/wiki/Common-issues)
