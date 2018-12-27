@@ -13,9 +13,6 @@ Swup is by default set to do the transition for any link with `href` attribute s
 ```
 Default behavior can be changed with [LINK_SELECTOR](https://github.com/gmrchk/swup#link-selector) option.
 
-
-
-
 ## Missing style for `transition-*` class
 Swup waits for any element with class `transition-[something]` to finish the transition. Styles with the hidden state, normal state, and the duration need to be defined for such elements, like in the example below where the element fades out/in.
 ```css
@@ -46,3 +43,33 @@ html.is-animating .fade{
 }
 ```
 The styles in the example above will still animate the element for the transition, but swup won't wait for the elements to finish the transition. If the main transition (the transition of the one element with class `transition-*`) has at least similar timing to all the others, there should be no issue with using this approach. 
+
+
+## Libraries using `transition-*` classes
+Some other libraries can use a class in a form of `transition-*` for its own functionality. A great example of such a third party code is the [Foundation framework](https://foundation.zurb.com/). 
+
+This can break swup, as swup will wait for all the elements with such class to finish transition before proceeding in the page transition lifecycle and get stuck.
+
+In such a case, making the [animation selector](https://github.com/gmrchk/swup#animation-selector) option more strict fixes the issue. 
+
+```javascript
+var swup = new Swup({
+    animationSelector: '[class*="swup-transition-"]'
+});
+```
+
+```css
+.swup-transition-fade {
+    transition: .4s;
+    opacity: 1;
+}
+html.is-animating .swup-transition-fade{
+    opacity: 0;
+}
+```
+
+```html
+<main id="swup" class="swup-transition-fade">
+    ...
+</main>
+```
