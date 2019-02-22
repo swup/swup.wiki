@@ -78,3 +78,37 @@ html.is-animating .swup-transition-fade{
 Some browsers (Safari, older versions of IE) escape characters inside of `noscript` tags when placed into the DOM with `element.innerHTML` as swup does. That is usually not an issue unless the contents of the `noscript` tags are further used in your JavaScript code. If that's the case, the characters need to be unescaped with [regex replace](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/replace), a pretty creative way using `textarea` mentioned [in this thread](https://github.com/gmrchk/swup/issues/107) or in any other way. 
 
 See [this issue](https://github.com/gmrchk/swup/issues/107) for more information.
+
+## Scroll control offset
+In certain cases, there is a need to compensate for specific layout features (fixed header, etc.) by scrolling to referenced elements with some offset. swup scroll control does not have such an option, but there are other ways to solve this:
+
+Using a separate element inside of the section as an anchor. As it's a separate element, it can be positioned relative to its parent, and so, compensate for the fixed header.
+
+```html
+<section>
+    <div id="need-to-scroll-here" class="anchor"></div>
+    ...
+</section>
+```
+
+```css
+.anchor {
+    position: relative;
+    top: -100px; // your offset
+}
+```
+
+The good thing about this approach is that it will lead to the correct place even without JS and you can change the offset with a simple CSS media query.
+
+Not so good thing is that some IE versions will ignore a link leading to that anchor if its parent has `overflow: hidden`. That can be fixed with something like:
+
+```js
+// run only for IE
+document.querySelectorAll('[href^="#"]').forEach(link => {
+    link.addEventListener('click', event => {
+        document.documentElement.scrollTop = Math.round(document.querySelector(event.target.hash).getBoundingClientRect().top) + window.pageYOffset;
+    });
+});
+```
+
+Another option is to disable swups scroll control and use it's `scrollTo` method and swup events to scroll when you want, where you want... or rewrite the `scrollTo` method altogether to include your offset.
